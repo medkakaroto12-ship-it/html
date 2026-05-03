@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tout sur le HTML - Guide Complet</title>
+    <style>
+        /* Variables CSS pour faciliter le mode sombre et le thème */
+        :root {
+            --primary-color: #e44d26;
+            --secondary-color: #f16529;
+            --bg-body: #f8f9fa;
+            --bg-surface: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #6c757d;
+            --border-color: #ecf0f1;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --code-bg: #000000;
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.3);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.8;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Barre de progression de lecture */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), #ffb84d);
+            width: 0%;
+            z-index: 2000;
+            transition: width 0.1s ease;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Décoration en arrière-plan du header */
+        header::before {
+            content: '</>';
+            position: absolute;
+            font-size: 20rem;
+            font-weight: bold;
+            opacity: 0.05;
+            top: -50px;
+            right: -50px;
+            transform: rotate(15deg);
+        }
+
+        .logo-html {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+            position: relative;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        nav {
+            background-color: var(--bg-surface);
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary-color);
+            background-color: rgba(228, 77, 38, 0.1);
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 80%;
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            margin-left: auto;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        section {
+            margin-bottom: 5rem;
+            scroll-margin-top: 100px; /* Espace pour la nav collante */
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            color: var(--text-main);
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h2::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, transparent 100%);
+            margin-left: 1rem;
+            border-radius: 2px;
+        }
+
+        h3 {
+            color: var(--primary-color);
+            margin: 2rem 0 1rem 0;
+            font-size: 1.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2.5rem 0;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border-bottom: 4px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(228,77,38,0.05) 0%, transparent 100%);
+            z-index: 0;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            background: rgba(228, 77, 38, 0.1);
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            text-align: center;
+            border-radius: 50%;
+            color: var(--primary-color);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--text-main);
+        }
+
+        /* Styles améliorés pour les blocs de code */
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .code-header {
+            background: #2d2d2d;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+        }
+
+        .mac-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mac-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .mac-btn.close { background: #ff5f56; }
+        .mac-btn.min { background: #ffbd2e; }
+        .mac-btn.max { background: #27c93f; }
+
+        .code-title {
+            color: #999;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .copy-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .code-example {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            overflow-x: auto;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .tag { color: #569cd6; }
+        .attribute { color: #9cdcfe; }
+        .value { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .content { color: #d4d4d4; }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .timeline-item {
+            background: var(--bg-surface);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            margin-left: 50px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -38px;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 4px solid var(--bg-body);
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .timeline-item h4 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box {
+            background: rgba(228, 77, 38, 0.05);
+            border-left: 5px solid var(--primary-color);
+            padding: 2rem;
+            border-radius: 0 12px 12px 0;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .info-box strong {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .info-box ul {
+            list-style-type: none;
+        }
+
+        .info-box li {
+            margin-bottom: 0.5rem;
+            padding-left: 30px;
+            position: relative;
+            color: var(--text-muted);
+        }
+
+        .info-box li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            background: var(--bg-surface);
+            border-collapse: separate;
+            border-spacing: 0;
+            box-shadow: var(--shadow-sm);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        th, td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background-color: rgba(228, 77, 38, 0.05);
+        }
+
+        td code {
+            background: rgba(228, 77, 38, 0.1);
+            color: var(--primary-color);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #1a252f;
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            margin-top: 5rem;
+        }
+
+        footer p {
+            color: #bdc3c7;
+        }
+
+        .btn-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(228, 77, 38, 0.4);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .btn-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-top:hover {
+            background: var(--secondary-color);
+            transform: translateY(-5px);
+        }
+
+        @media (max-width: 992px) {
+            nav { flex-direction: column; }
+            .theme-btn { margin-left: 0; width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            .logo-html { font-size: 3.5rem; }
+            main { padding: 2rem 1rem; }
+            .timeline::before { left: 15px; }
+            .timeline-item { margin-left: 35px; padding: 1.5rem; }
+            .timeline-item::before { left: -30px; width: 16px; height: 16px; top: 25px; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <header id="top">
+        <div class="logo-html">&lt;/&gt;</div>
+        <h1>HTML : HyperText Markup Language</h1>
+        <p>Le langage fondamental du Web - Un guide moderne et interactif pour tout comprendre de zéro à héros.</p>
+    </header>
+
+    <nav id="navbar">
+        <ul>
+            <li><a href="#introduction" class="nav-link active">Introduction</a></li>
+            <li><a href="#structure" class="nav-link">Structure</a></li>
+            <li><a href="#balises" class="nav-link">Balises</a></li>
+            <li><a href="#histoire" class="nav-link">Histoire</a></li>
+            <li><a href="#best-practices" class="nav-link">Bonnes pratiques</a></li>
+        </ul>
+        <button class="theme-btn" id="themeToggle">
+            🌙 Mode Sombre
+        </button>
+    </nav>
+
+    <main>
+        <section id="introduction">
+            <h2>📖 Qu'est-ce que le HTML ?</h2>
+            
+            <p>Le <strong>HTML</strong> (HyperText Markup Language) est le langage de balisage standard utilisé pour créer et structurer le contenu des pages web. Il constitue la colonne vertébrale de tous les sites internet. En association avec le <strong>CSS</strong> (pour le style) et <strong>JavaScript</strong> (pour l'interactivité), il forme le trio fondamental du développement web.</p>
+
+            <div class="info-box">
+                <strong>💡 Ce qu'il faut retenir</strong>
+                <ul>
+                    <li>HTML n'est pas un langage de programmation, c'est un langage descriptif.</li>
+                    <li>Il utilise un système de <strong>balises</strong> (tags) pour encadrer le contenu.</li>
+                    <li>Les navigateurs (Chrome, Firefox, Safari) lisent ces balises pour afficher correctement le visuel à l'écran.</li>
+                </ul>
+            </div>
+
+            <!-- Bloc de code stylisé type IDE -->
+            <div class="code-container">
+                <div class="code-header">
+                    <div class="mac-btns">
+                        <div class="mac-btn close"></div>
+                        <div class="mac-btn min"></div>
+                        <div class="mac-btn max"></div>
+                    </div>
+                    <span class="code-title">index.html</span>
+                    <button class="copy-btn" title="Copier le code">
+                        📋 Copier
+                    </button>
+                </div>
+                <div class="code-example" id="code1">
+<span class="comment">&lt;!-- Exemple basique d'une page HTML --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attribute">lang</span>=<span class="value">"fr"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attribute">charset</span>=<span class="value">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span><span class="content">Ma première page</span><span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span><span class="content">Hello World!</span><span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="content">Bienvenue sur mon site.</span><span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></div>
+            </div>
+        </section>
+
+        <section id="structure">
+            <h2>🏗️ Structure d'un document HTML</h2>
+            
+            <p>Chaque page web suit une anatomie stricte, comparable à celle d'un corps humain (avec une tête et un corps).</p>
+
+            <div class="card-container">
+                <div class="card">
+                    <span class="card-icon">📄</span>
+                    <h3>Le DOCTYPE</h3>
+                    <p>La déclaration <code>&lt;!DOCTYPE html&gt;</code> n'est pas une balise HTML. C'est une instruction donnée au navigateur web indiquant la version de HTML utilisée (ici, HTML5).</p>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">🔤</span>
+                    <h3>La Racine (html)</h3>
+                    <p>L'élément <code>&lt;html&gt;</code> enveloppe l'intégralité du code. L'attribut <code>lang="fr"</code> est crucial pour l'accessibilité (lecteurs d'écran) et le référencement (SEO).</p>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">🧠</span>
+                    <h3>L'En-tête (head)</h3>
+                    <p>Le <code>&lt;head&gt;</code> agit comme le cerveau. Il contient les métadonnées (titre de l'onglet, description, encodage des caractères, liens vers les fichiers CSS).</p>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">👁️</span>
+                    <h3>Le Corps (body)</h3>
+                    <p>Tout ce qui se trouve à l'intérieur du <code>&lt;body&gt;</code> est ce qui s'affiche réellement à l'écran de l'utilisateur : textes, images, formulaires, vidéos.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="balises">
+            <h2>🏷️ Les balises incontournables</h2>
+            
+            <p>Une page web se construit en assemblant différentes balises. En voici un dictionnaire express :</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Balise</th>
+                        <th>Rôle / Description</th>
+                        <th>Exemple Visuel</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>&lt;h1&gt; ... &lt;h6&gt;</code></td>
+                        <td>Les niveaux de titres (Title headings). H1 est le plus important.</td>
+                        <td><strong>Grand Titre</strong></td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;p&gt;</code></td>
+                        <td>Définit un paragraphe de texte standard.</td>
+                        <td>Un bloc de texte basique.</td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;a href="..."&gt;</code></td>
+                        <td>Crée un lien hypertexte (Anchor) vers une autre page.</td>
+                        <td><a href="#" style="color:var(--primary-color)">Cliquez ici</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;img src="..."&gt;</code></td>
+                        <td>Insère une image. (Balise auto-fermante).</td>
+                        <td>🖼️ Image</td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;div&gt;</code></td>
+                        <td>Conteneur générique de type bloc (pour regrouper des éléments).</td>
+                        <td>[ Boîte de contenu ]</td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;span&gt;</code></td>
+                        <td>Conteneur générique en ligne (pour styliser un mot).</td>
+                        <td>Texte <span style="color:red">rouge</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;ul&gt; &amp; &lt;li&gt;</code></td>
+                        <td>Liste non ordonnée (à puces) et élément de liste.</td>
+                        <td>• Élément 1</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>🌟 Les balises sémantiques (HTML5)</h3>
+            <p>Depuis HTML5, on utilise des balises "sémantiques" qui donnent du sens au contenu, aidant grandement Google et les outils d'accessibilité à comprendre votre page.</p>
+            
+            <div class="card-container">
+                <div class="card">
+                    <span class="card-icon">📰</span>
+                    <h3>&lt;header&gt;</h3>
+                    <p>En-tête introductif d'une page ou d'une section de la page (souvent le logo et le menu).</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">🧭</span>
+                    <h3>&lt;nav&gt;</h3>
+                    <p>Réservé aux blocs de navigation principaux (menu principal).</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">📝</span>
+                    <h3>&lt;article&gt;</h3>
+                    <p>Contenu indépendant et autonome qui pourrait être partagé seul (un article de blog).</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">👣</span>
+                    <h3>&lt;footer&gt;</h3>
+                    <p>Le pied de page, contenant souvent les copyrights, liens légaux et contacts.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="histoire">
+            <h2>📜 La Chronologie du HTML</h2>
+            <p>Le web a évolué de manière spectaculaire depuis ses débuts. Voici les grandes étapes de son langage maître.</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4>1991 - La Naissance (HTML 1)</h4>
+                    <p>Tim Berners-Lee, chercheur au CERN, invente le Web. Le premier HTML ne comportait que 18 balises élémentaires pour partager des documents scientifiques textuels.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>1995 - La Standardisation (HTML 2.0)</h4>
+                    <p>Première spécification officielle. Introduction des formulaires de base et des tableaux simples.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>1997 - L'Ère du Style (HTML 4.0)</h4>
+                    <p>Séparation majeure : le HTML gère la structure, le CSS (nouvellement créé) gère le design. Ajout des scripts dynamiques (JavaScript).</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>2014 - La Révolution Moderne (HTML5)</h4>
+                    <p>Le HTML devient surpuissant : balises sémantiques native (<code>&lt;nav&gt;</code>, <code>&lt;header&gt;</code>), intégration vidéo/audio sans plugins externes (fin de Flash), et API avancées (Canvas, Géolocalisation).</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Aujourd'hui - HTML Vivant</h4>
+                    <p>Le standard est désormais "Living Standard", maintenu en continu par le WHATWG. Il évolue constamment pour répondre aux besoins des web apps modernes.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="best-practices">
+            <h2>✅ Les Bonnes Pratiques du Développeur</h2>
+
+            <div class="info-box">
+                <strong>🔍 Règles d'or pour un code propre et professionnel :</strong>
+                <ul>
+                    <li>Toujours utiliser des lettres minuscules pour les noms de balises.</li>
+                    <li>Toujours fermer les balises ouvertes (sauf auto-fermantes comme <code>&lt;img&gt;</code> ou <code>&lt;br&gt;</code>).</li>
+                    <li>Toujours renseigner l'attribut <code>alt="..."</code> sur les images (pour les malvoyants et si l'image casse).</li>
+                    <li>Indenter le code rigoureusement (espaces au début des lignes) pour le rendre lisible.</li>
+                    <li>Ne jamais utiliser le HTML pour la mise en page (espaces vides, couleurs) -> C'est le rôle du CSS.</li>
+                </ul>
+            </div>
+
+            <div class="code-container">
+                <div class="code-header">
+                    <div class="mac-btns">
+                        <div class="mac-btn close"></div>
+                        <div class="mac-btn min"></div>
+                        <div class="mac-btn max"></div>
+                    </div>
+                    <span class="code-title">layout_pro.html</span>
+                    <button class="copy-btn" title="Copier le code">
+                        📋 Copier
+                    </button>
+                </div>
+                <div class="code-example" id="code2">
+<span class="comment">&lt;!-- Exemple de structure sémantique parfaite --&gt;</span>
+<span class="tag">&lt;header&gt;</span>
+  <span class="tag">&lt;nav&gt;</span>
+    <span class="tag">&lt;ul&gt;</span>
+      <span class="tag">&lt;li&gt;&lt;a</span> <span class="attribute">href</span>=<span class="value">"/"</span><span class="tag">&gt;</span><span class="content">Accueil</span><span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;&lt;a</span> <span class="attribute">href</span>=<span class="value">"/contact"</span><span class="tag">&gt;</span><span class="content">Contact</span><span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+  <span class="tag">&lt;/nav&gt;</span>
+<span class="tag">&lt;/header&gt;</span>
+
+<span class="tag">&lt;main&gt;</span>
+  <span class="tag">&lt;article&gt;</span>
+    <span class="tag">&lt;h1&gt;</span><span class="content">Maîtriser le Web</span><span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="content">Le secret est la pratique régulière.</span><span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/article&gt;</span>
+<span class="tag">&lt;/main&gt;</span>
+
+<span class="tag">&lt;footer&gt;</span>
+  <span class="tag">&lt;p&gt;</span><span class="content">&amp;copy; 2024 - Tous droits réservés</span><span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/footer&gt;</span></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2 style="justify-content:center; margin-bottom: 1rem; color: white;">&lt;Code is Poetry/&gt;</h2>
+        <p>📚 <strong>Le HTML est la fondation indestructible du web moderne</strong></p>
+        <p style="margin-top: 1rem; color: #7f8c8d;">Pratiquez, expérimentez et construisez le futur du web !</p>
+    </footer>
+
+    <!-- Bouton retour en haut -->
+    <button class="btn-top" id="btnTop" title="Retour en haut">↑</button>
+
+    <script>
+        // 1. GESTION DU MODE SOMBRE / CLAIR
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const rootElement = document.documentElement;
+        
+        // Vérifier le thème au chargement (Local Storage ou Préférence Système)
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+            document.body.setAttribute('data-theme', 'dark');
+            themeToggleBtn.innerHTML = '☀️ Mode Clair';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggleBtn.innerHTML = '🌙 Mode Sombre';
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggleBtn.innerHTML = '☀️ Mode Clair';
+            }
+        });
+
+        // 2. BARRE DE PROGRESSION DE LECTURE
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        });
+
+        // 3. ANIMATION AU DÉFILEMENT (FADE-IN SUR LES SECTIONS)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // On ne joue l'animation qu'une fois
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 4. BOUTON COPIER POUR LES BLOCS DE CODE
+        const copyButtons = document.querySelectorAll('.copy-btn');
+        copyButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Trouver l'élément code lié (le sibling suivant dans la structure html)
+                const codeBlock = this.closest('.code-container').querySelector('.code-example');
+                
+                // Récupérer le texte sans les balises span
+                const textToCopy = codeBlock.innerText;
+
+                // Création d'un textarea temporaire pour la copie (compatible iframe/anciens navs)
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    
+                    // Retour visuel
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '✅ Copié !';
+                    this.style.color = '#2ecc71';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.color = 'white';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Erreur lors de la copie', err);
+                    this.innerHTML = '❌ Erreur';
+                }
+                
+                document.body.removeChild(textarea);
+            });
+        });
+
+        // 5. BOUTON RETOUR EN HAUT
+        const btnTop = document.getElementById("btnTop");
+        window.addEventListener('scroll', () => {
+            if (document.body.scrollTop > 500 || document.documentElement.scrollTop > 500) {
+                btnTop.classList.add('visible');
+            } else {
+                btnTop.classList.remove('visible');
+            }
+        });
+
+        btnTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 6. MISE EN SURBRILLANCE DU LIEN ACTIF DU MENU LORS DU SCROLL
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current) && current !== '') {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
